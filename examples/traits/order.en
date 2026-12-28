@@ -1,0 +1,18 @@
+Σ Order(T){ahead(T,T)β
+უ irreflexive(x){¬T::ahead(x,x)}
+უ antisymmetric(x,y){¬T::ahead(x,y)||¬T::ahead(y,x)}
+უ transitive(x,y,z){¬T::ahead(x,y)||¬T::ahead(y,z)||T::ahead(x,z)}
+}
+☆ smaller(a,β)β{a<β}
+☆ larger(a,β)β{a>β}
+ΣAscending:Order(ი){ahead←smaller}
+ΣDescending:Order(ი){ahead←larger}
+Γ[T:Order]☆ choose(a T,β T)T{T::ahead(a,β)?a:β}
+Γ[T:Order]☆ choose3(a T,β T,c T)T{choose::[T](choose::[T](a,β),c)}
+►()§ ●==0 ♪2 ♪11{x←choose3::[ი:Ascending](7,2,11)
+y←choose3::[Descending](7,2,11)
+✔ x==2&&y==11&&Ascending::ahead(x,y)&&Descending::ahead(y,x)
+★x
+★y;}
+Ж orderLaws{✔ choose::[Descending](1,10)==choose::[ი:Descending](1,10)
+✔ choose::[Ascending](-1,0)==-1;}

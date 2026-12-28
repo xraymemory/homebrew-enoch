@@ -1,0 +1,51 @@
+Ђ"std/platform/mathformat"
+○ denominator(ი,j)
+†0<=ი&&ი<5500&&0<=j&&j<5500
+§ ●==(ი+j)×(ი+j+1)/2+ი+1
+§1<=●&&●<=60500000
+{diagonal←ი+j
+diagonal×(diagonal+1)/2+ი+1;}
+○ multiply(v[]ф,transpose β)[]ф
+†1<=λv&&λv<=5500
+§ λ●==λv
+{out←║(ф)
+ტი,row ε v ¶ λout==ი{total←0.0
+ტ j,x ε v{d←transpose?denominator(j,ი):denominator(ი,j)
+total←total+rkRatio(x,ðd)
+}
+out←Ψout total;}
+out;}
+○ normal(v[]ф)[]ф
+†1<=λv&&λv<=5500
+§ λ●==λv
+{multiply(multiply(v,□),■);}
+○ dot(a[]ф,β[]ф)ф
+† λa==λβ
+§ λa!=0||≈●0.0
+{ß←0.0
+ტი,x ε a ¶ ი!=0||≈ß0.0{ß←ß+x×β[ი]}
+ß;}
+○ spectralNorm(n)ф
+†1<=n&&n<=5500
+§0.0<=●&&Ф●
+{u←║(ф)
+ტ k,index ε ↑n¶ λu==k{u←Ψu 1.0}
+v←u
+ტ pass ε ↑10¶ λu==n&&λv==n{v←¤normal(u)
+u←¤normal(v)
+}
+x←sqrt(rkRatio(dot(u,v),dot(v,v)))
+Фx&&x>0.0?x:0.0;}
+►()§ ●==0||●==1{n←№გ1 0
+△ ღ()!=1||n<1||n>5500||ςn!=გ1{→1}
+x←spectralNorm(n)
+△ x==0.0{→1}
+★formatFixed(x,9)
+}
+Ж matrixConvention{✔ denominator(0,0)==1&&denominator(0,1)==2&&denominator(1,0)==3
+✔ denominator(0,2)==4&&denominator(1,1)==5&&denominator(2,0)==6
+v←ΨΨ║(ф)1.0 2.0
+✔ multiply(v,□)[0]==2.0
+✔ multiply(v,■)[0]==1.0+2.0/3.0
+✔ dot(v,v)==5.0
+✔ spectralNorm(1)==1.0;}

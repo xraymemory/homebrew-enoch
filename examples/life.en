@@ -1,0 +1,44 @@
+☆ side(){16}
+☆ cells(){256}
+☆ binary(v)β{v==0||v==1}
+☆ board(g[]ი)β{λg==cells()&&∀k 0 λg binary(g[k])}
+○ cell(g[]ი,x,y)
+† λg==cells()
+§ binary(●)
+{g[(y&15)×16+(x&15)]==1?1:0}
+○ neighbors(g[]ი,x,y)
+† λg==cells()
+§0<=●&&●<=8
+{cell(g,x-1,y-1)+cell(g,x,y-1)+cell(g,x+1,y-1)+cell(g,x-1,y)+cell(g,x+1,y)+cell(g,x-1,y+1)+cell(g,x,y+1)+cell(g,x+1,y+1);}
+☆ rule(alive,n){n==3||n==2&&alive==1?1:0}
+○▷(g[]ი)[]ი
+† λg==cells()
+§ board(●)
+{out←║(ი)
+ტ k,v ε g ¶ λout==k&&∀j 0 k binary(out[j]){out←Ψout rule(v,neighbors(g,k%16,k/16))
+}
+out;}
+○ glider()[]ი
+§ board(●)
+{out←║(ი)
+ტ k,x ε ↑256¶ λout==k&&∀j 0 k binary(out[j]){out←Ψ(out,x==1||x==18||x==32||x==33||x==34?1:0);}
+out;}
+show(g[]ი)
+† λg==cells()
+§ ●==0
+{ტ y ε ↑16{line←""
+ტ j,x ε ↑16¶ λline<=3×j{line←line+(cell(g,x,y)==1?"●":"·")}
+★line;}
+0;}
+►()§ ●==0||●==1{n←№გ1 4
+△ n<0||n>10000{★"generations must be 0 through 10000"
+→1}
+g←glider()
+ტ t ε ↑n¶ λg==cells(){g←▷(g)}
+show(g);}
+Ж rules{✔ rule(1,1)==0&&rule(1,2)==1&&rule(1,3)==1&&rule(1,4)==0
+✔ rule(0,2)==0&&rule(0,3)==1;}
+Ж gliderNeighbors{g←glider()
+✔ ※g==5
+✔ neighbors(g,1,1)==5&&neighbors(g,0,1)==3&&neighbors(g,1,0)==1
+✔ neighbors(g,15,15)==0&&neighbors(g,1,15)==1;}

@@ -1,0 +1,66 @@
+Branch{left,right}
+○ grow(prefix[]Branch,leaves)[]Branch
+†1<=leaves&&leaves<=4194304&&λprefix+2×leaves<=8388608
+§ λ●==λprefix+2×leaves-1
+§ leaves!=1||●[λ●-1].left==-1&&●[λ●-1].right==-1
+§ leaves==1||●[λ●-1].left==λprefix+2×(leaves/2)-2&&●[λ●-1].right==λ●-2
+▼ leaves
+{△ leaves==1{→Ψprefix Branch(-1,-1)}
+half←leaves/2
+left←grow(prefix,half)
+both←grow(left,leaves-half)
+Ψboth Branch(λleft-1,λboth-1)
+}
+○ walk(nodes[]Branch,root,leaves)
+†1<=leaves&&leaves<=4194304
+§ ●==-1||●==2×leaves-1
+§0<=root&&root<λnodes||●==-1
+▼ leaves
+{△ root<0||root>=λnodes{→-1}
+node←nodes[root]
+△ leaves==1{→ node.left==-1&&node.right==-1?1:-1}
+half←leaves/2
+△ node.right!=root-1||node.left!=root-2×(leaves-half){→-1}
+a←walk(nodes,node.left,half)
+β←walk(nodes,node.right,leaves-half)
+△ a<0||β<0{→-1}
+1+a+β;}
+○ checkTree(leaves)
+†1<=leaves&&leaves<=4194304
+§ ●==-1||●==2×leaves-1
+{tree←grow(║(Branch),leaves)
+walk(tree,λtree-1,leaves);}
+○ forest(leaves,runs)
+†1<=leaves&&leaves<=2097152&&1<=runs&&runs<=2097152
+§ ●==-1||●==runs×(2×leaves-1)
+{total←0;j←0
+ტ j<runs ¶0<=j&&j<=runs ¶ total==j×(2×leaves-1)▼ runs-j{count←¤checkTree(leaves)
+△ count<0{→-1}
+total←total+count;j←j+1;}
+total;}
+►()§ ●==0||●==1{n←№გ1 0
+△ ღ()!=1||n<6||n>21||ςn!=გ1{→1}
+span←1<<n
+△ span<1||span>2097152{→1}
+stretch←¤checkTree(span×2)
+△ stretch<0{→1}
+★("stretch tree of depth "+ς(n+1)+"\t check: "+ςstretch)
+live←grow(║(Branch),span)
+depth←4
+ტ depth<=n ¶4<=depth&&depth<=n+2 ▼ n+2-depth{leaves←1<<depth
+runs←1<<(n-depth+4)
+△ leaves<1||leaves>2097152||runs<1||runs>2097152{→1}
+count←forest(leaves,runs)
+△ count<0{→1}
+★(ςruns+"\t trees of depth "+ςdepth+"\t check: "+ςcount)
+depth←depth+2;}
+final←walk(live,λlive-1,span)
+△ final<0{→1}
+★("long lived tree of depth "+ςn+"\t check: "+ςfinal)
+}
+Ж structure{t←grow(║(Branch),4)
+✔ λt==7&&walk(t,6,4)==7&&walk(t,2,2)==3
+✔ walk(Δt 6 Branch(2,2),6,4)==-1
+✔ walk(Δt 0 Branch(-1,3),6,4)==-1
+✔ walk(t,7,4)==-1&&walk(t,6,1)==-1
+✔ forest(8,3)==45;}

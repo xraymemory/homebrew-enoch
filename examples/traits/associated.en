@@ -1,0 +1,27 @@
+Record{nameß,priority}
+Σ Project(R,Key){key(R)Key
+has(R,Key)β
+უ totalKey(r){R::has(r,R::key(r))}
+უ unique(r,k Key){¬R::has(r,k)||R::key(r)==k}
+}
+☆ getName(r Record)ß{r.name}
+☆ getPriority(r Record){r.priority}
+☆ sameText(a Record,βß)β{a.name==β}
+☆ sameNumber(a Record,β)β{a.priority==β}
+Σ ByName:Project(Record){Key←ß
+key←getName
+has←sameText}
+Σ ByPriority:Project(Record){Key←ი
+key←getPriority
+has←sameNumber}
+Γ[T:Project]☆ lookupKey(value T)T::Key{T::key(value)}
+Γ[T]Boxed{payload T}
+Γ[T:Project]☆ boxKey(value T)Boxed::[T::Key]{Boxed::[T::Key](lookupKey::[T](value))}
+►()§ ●==0 ♪"alpha"♪4{r←Record("alpha",4)
+a←boxKey::[ByName](r)
+β←boxKey::[Record:ByPriority](r)
+✔ a.payload=="alpha"&&β.payload==4
+★a.payload
+★β.payload;}
+Ж differentOutputs{✔ lookupKey::[ByName](Record("beta",7))=="beta"
+✔ lookupKey::[ByPriority](Record("beta",7))==7;}

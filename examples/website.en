@@ -1,0 +1,62 @@
+Ђ"std/web"
+☆ inert(textß)β{∀(k,0,λtext,text[k]!=60&&text[k]!=62)}
+☆ helloPath(pathß)β{აpath"/hello/"&&λpath<=71}
+☆ squaresPath(pathß)β{აpath"/squares/"&&№path[9:λpath]-1>=1&&№path[9:λpath]-1<=50}
+☆ known(pathß)β{path=="/"||path=="/health"||helloPath(path)||squaresPath(path)}
+○ entity(c)ß
+†0<=c&&c<=255
+§1<=λ●&&λ●<=6
+§ inert(●)
+{△ c==38{→"&amp;"}
+△ c==60{→"&lt;"}
+△ c==62{→"&gt;"}
+△ c==34{→"&quot;"}
+△ c==39{→"&#39;"}
+ბc;}
+○ escape(rawß)ß
+† λraw<=64
+§ λ●<=6×λraw
+§ inert(●)
+{out←""
+ტ k,c ε raw ¶ λout<=6×k ¶ inert(out){out←out+entity(c)}
+out;}
+○ layout(statusß,titleß,bodyß)Page
+† headerValue(status)&&λtitle<=64&&λbody<=20000
+§ pageOK(●)&&●.status==status&&●.kind=="text/html; charset=utf-8"
+{head←"<!doctype html><meta charset=utf-8><title>"+title+"</title>"
+style←"<style>body{font:18px/1.6 system-ui;max-width:38em;margin:4em auto}h1{color:#639}</style>"
+nav←"<nav><a href=/>Home</a> · <a href=/hello/friend>Hello</a> · <a href=/squares/10>Squares</a></nav>"
+Page(status,"text/html; charset=utf-8",head+style+nav+"<h1>"+title+"</h1>"+body);}
+○ squaresList(n)ß
+†1<=n&&n<=50
+§ λ●<=100×n+100
+{rows←""
+ტ k,x ε ↑n¶ λrows<=100×k{rows←rows+"<li>"+ς(x+1)+"² = "+ς²(x+1)+"</li>"
+}
+"<ul>"+rows+"</ul><p>Sum: "+ς※☴²↑(n+1)+"</p>"
+}
+○ route(pathß)Page
+§ pageOK(●)
+§ known(path)?●.status=="200 OK":●.status=="404 Not Found"
+§ path!="/health"||●.kind=="application/json"&&●.body=="{\"ok\":true}\n"
+{△ path=="/"{→ layout("200 OK","★ Enoch","<p>This server is written in spells, and its contracts were proved before it ran.</p>")}
+△ path=="/health"{→ Page("200 OK","application/json","{\"ok\":true}\n")}
+△ helloPath(path){→ layout("200 OK","Hello","<p>Hello, "+escape(path[7:λpath])+"!</p>")}
+△ squaresPath(path){→ layout("200 OK","Squares",squaresList(№path[9:λpath]-1))}
+layout("404 Not Found","Not found","<p>No spell answers to that name.</p>")
+}
+►()§ ●==0||●==1{port←№გ1 8080
+★("http://127.0.0.1:"+ςport)
+http(port,№გ2 4)
+}
+Ж pages{✔ φroute("/").body"★ Enoch">=0
+✔ φroute("/squares/5").body"Sum: 55">=0
+✔ route("/squares/51").status=="404 Not Found"
+✔ route("/squares/x").status=="404 Not Found"
+✔ route("/missing").status=="404 Not Found";}
+Ж escaping{✔ escape("<b>&\"'")=="&lt;b&gt;&amp;&quot;&#39;"
+✔ φ(route("/hello/<script>").body,"Hello, &lt;script&gt;!")>=0;}
+Ж wire{get←"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n"
+✔ ჰhandle(get).out"{\"ok\":true}\n"
+✔ ჰhandle("HEAD / HTTP/1.1\r\nHost: x\r\n\r\n").out"\r\n\r\n"
+✔ parse("POST / HTTP/1.1\r\nHost: x\r\n\r\n").error==405;}

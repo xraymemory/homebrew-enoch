@@ -1,0 +1,20 @@
+☆ bounded(v[]ი)β{∀(k,0,λv,0<=v[k]&&v[k]<=100)}
+○ clamp(x)
+§0<=●&&●<=100
+§ x<0||x>100||●==x
+¿
+○ clean(v[]ი)[]ი
+§ λ●==λv
+§ bounded(●)
+¿
+○ best(v[]ი)
+† λv>0
+§∀(k,0,λv,v[k]<=●)
+§ Э(k,0,λv,v[k]==●)
+¿
+☆ sample()[]ი{ΨΨΨ║(ი)-7 64 250}
+►()§ ●==0{scores←clean(sample())
+top←best(scores)
+✔0<=top&&top<=100
+★top;}
+Ж bestScore{✔ best(clean(sample()))==100}

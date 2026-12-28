@@ -1,0 +1,106 @@
+Ђ "std/platform/process"
+
+// Reference stdout from the official files linked in docs/BENCHMARKS-GAME.md.
+// Include every separator, including the final line feed.
+☆ treesExample()ß{
+ "stretch tree of depth 11\t check: 4095\n"+
+ "1024\t trees of depth 4\t check: 31744\n"+
+ "256\t trees of depth 6\t check: 32512\n"+
+ "64\t trees of depth 8\t check: 32704\n"+
+ "16\t trees of depth 10\t check: 32752\n"+
+ "long lived tree of depth 10\t check: 2047\n"
+}
+☆ treesSmall()ß{
+ "stretch tree of depth 7\t check: 255\n"+
+ "64\t trees of depth 4\t check: 1984\n"+
+ "16\t trees of depth 6\t check: 2032\n"+
+ "long lived tree of depth 6\t check: 127\n"
+}
+GameCase{name ß,n,output ß,small,other ß,high}
+☆ gameCase(k)GameCase{
+ k==0?GameCase("binary-trees",10,treesExample(),6,treesSmall(),21):
+ k==1?GameCase("fannkuch-redux",7,"228\nPfannkuchen(7) = 16\n",1,"0\nPfannkuchen(1) = 0\n",12):
+ GameCase("spectral-norm",100,"1.274219991\n",1,"1.000000000\n",5500)
+}
+
+☆ gameArgs(source ß,output ß)[]ß{
+ Ψ(Ψ(Ψ(Ψ(║(ß),"build"),source),"-o"),output)
+}
+☆ gameOutput(reply ProcessReport,n,bytes ß)β{
+ reply.completed&&reply.exited&&reply.code==n&&reply.output==bytes
+}
+
+gameRun(compiler ß,dir ß,c GameCase)
+ † λ(dir)<3500&&λ(c.name)<64
+ § ●==0||●==1
+{
+ file←"examples/benchmarks/"+c.name+".en"
+ app←dir+"/"+c.name
+ built←processDecode(ც(compiler,gameArgs(file,app),"",600000,□,■))
+ △ ¬built.ok{★(c.name);★(built.error);★(built.output);→ 1}
+ ტ j,n ε [c.n,c.small]{
+  actual←processDecode(ც(app,Ψ(║(ß),ς(n)),"",30000,□,■))
+  △ ¬gameOutput(actual,0,j==0?c.output:c.other){
+   ★(c.name+" wrong output for "+ς(n))
+   ★(actual.output)
+   → 1
+  }
+ }
+ ტ value ε ["0",ς(c.high+1),"x","01"]{
+  invalid←processDecode(ც(app,Ψ(║(ß),value),"",30000,□,■))
+  △ ¬gameOutput(invalid,1,""){★(c.name+" accepted invalid input");→ 1}
+ }
+ empty←processDecode(ც(app,║(ß),"",30000,□,■))
+ △ ¬gameOutput(empty,1,""){★(c.name+" accepted missing input");→ 1}
+ ★(c.name+" "+ς(c.n)+" matched "+ς(λ(c.output))+" bytes")
+ 0
+}
+
+// Modify a copy of the actual fannkuch program. Failed proofs and tests
+// must stop publication, even with a previous destination already present.
+gameRefusal(compiler ß,dir ß,k)
+ † λ(dir)<3500&&0<=k&&k<=2
+ § ●==0||●==1
+{
+ original←რ("examples/benchmarks/fannkuch-redux.en")
+ text←original.data
+ clause←"§ rank!=0||●==identity()"
+ at←φ(text,clause)
+ △ ¬original.ok||at<0||at+λ(clause)>λ(text)||λ(text)>1048576{→ 1}
+ replacement←k==0?"":"§ rank!=0||●!=identity()"
+ changed←text[0:at]+replacement+text[at+λ(clause):λ(text)]
+ △ k==2{changed←text+"\nЖ wrongOracle{✔ flips(identity(),12)==1}\n"}
+ source←dir+"/refused"+ς(k)+".en"
+ app←dir+"/preserve.bin"
+ marker←"preexisting output\n"
+ △ ¬ს(source,changed,384).ok||¬ს(app,marker,384).ok{→ 1}
+ report←processDecode(ც(compiler,gameArgs(source,app),"",600000,□,■))
+ expected←k==0?"missing postcondition":k==1?"unproved function postcondition":"test wrongOracle: assertion failed"
+ prior←რ(app)
+ △ ¬report.completed||¬report.exited||report.code!=1||φ(report.output,expected)<0||¬prior.ok||prior.data!=marker{
+  ★("unexpected rejection result "+ς(k))
+  ★(report.output)
+  → 1
+ }
+ 0
+}
+
+►() § ●==0||●==1{
+ △ ღ()!=2{★("check COMPILER WORK_DIRECTORY");→ 1}
+ compiler←გ(1)
+ dir←გ(2)
+ △ λ(dir)==0||λ(dir)>=3500{→ 1}
+ ტ k ε ↑(3){
+  c←gameCase(k)
+  △ λ(c.name)>=64||gameRun(compiler,dir,c)!=0{→ 1}
+ }
+ ტ k ε [0,1,2]{△ k<0||k>2||gameRefusal(compiler,dir,k)!=0{→ 1}}
+ ★("checked missing contract, false contract and failed test")
+}
+
+Ж gameReferences{
+ ✔ λ(treesExample())==223&&λ(gameCase(1).output)==24&&λ(gameCase(2).output)==12
+ reply←processDecode(Θ(■,ლ(0,4)+"42\n",""))
+ ✔ gameOutput(reply,0,"42\n")&&¬gameOutput(reply,0,"42")
+ ✔ ¬gameOutput(reply,1,"42\n")&&¬gameOutput(processUnavailable("missing"),1,"")
+}

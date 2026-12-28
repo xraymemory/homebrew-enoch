@@ -1,0 +1,4 @@
+{top←v[0]
+at←0
+ტ k,x ε v ¶0<=at&&at<λ(v)&&v[at]==top&&∀(j,0,k,v[j]<=top){△ x>top{top←x;at←k}}
+top}
